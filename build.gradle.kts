@@ -153,6 +153,7 @@ kotlin {
         commonMain {
             dependencies {
                 implementation(libs.kotlin.test)
+                implementation(libs.kotlin.power.assert.runtime)
                 implementation(libs.kotlinx.serialization.json)
                 api(libs.jetbrains.annotations)
             }
