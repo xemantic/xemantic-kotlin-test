@@ -223,6 +223,200 @@ class AssertionsTest {
         )
     }
 
+    // failure message laziness tests
+
+    /**
+     * Counts how many times it was rendered, to detect building of a failure message.
+     */
+    class Rendered {
+
+        var count = 0
+
+        override fun toString(): String {
+            count++
+            return "Rendered"
+        }
+
+    }
+
+    @Test
+    fun `should not build failure message when assert passes`() {
+        // given
+        val rendered = Rendered()
+
+        // when
+        assert(rendered.count >= 0)
+        assert(rendered.count >= 0, "Expected message")
+        assert(rendered.count >= 0) { "$rendered" }
+
+        // then
+        assertEquals(0, rendered.count)
+    }
+
+    @Test
+    fun `should not build failure message when have passes`() {
+        // given
+        val rendered = Rendered()
+
+        // when
+        rendered should {
+            have(this.count >= 0)
+            have(this.count >= 0, "Expected message")
+            have(this.count >= 0) { "$rendered" }
+        }
+
+        // then
+        assertEquals(0, rendered.count)
+    }
+
+    @Test
+    fun `should build failure message once when assertion fails`() {
+        // given
+        val rendered = Rendered()
+
+        // when
+        val exception = assertFailsWith<AssertionError> {
+            assert(rendered.count < 0)
+        }
+
+        // then
+        assertEquals(1, rendered.count)
+        assertEquals(
+            expected = """
+                |
+                |assert(rendered.count < 0)
+                |       |        |     |
+                |       Rendered 0     false
+                |
+            """.trimMargin(),
+            actual = exception.message
+        )
+    }
+
+    @Test
+    fun `should prepend specified message to the failure message`() {
+        // given
+        val x = 42
+
+        // when
+        val assertException = assertFailsWith<AssertionError> {
+            assert(x == 0, "Expected message")
+        }
+        val haveException = assertFailsWith<AssertionError> {
+            have(x == 0, "Expected message")
+        }
+
+        // then
+        assertEquals(
+            expected = """
+                |Expected message
+                |assert(x == 0, "Expected message")
+                |       | |
+                |       | false
+                |       42
+                |
+            """.trimMargin(),
+            actual = assertException.message
+        )
+        assertEquals(
+            expected = """
+                |Expected message
+                |have(x == 0, "Expected message")
+                |     | |
+                |     | false
+                |     42
+                |
+            """.trimMargin(),
+            actual = haveException.message
+        )
+    }
+
+    @Test
+    fun `should not break down the specified message in the failure message`() {
+        // given
+        val x = 42
+
+        // when
+        val exception = assertFailsWith<AssertionError> {
+            assert(x == 0, "Expected zero, but was $x")
+        }
+
+        // then
+        assertEquals(
+            expected = """
+                |Expected zero, but was 42
+                |assert(x == 0, "Expected zero, but was ${'$'}x")
+                |       | |
+                |       | false
+                |       42
+                |
+            """.trimMargin(),
+            actual = exception.message
+        )
+    }
+
+    @Test
+    fun `should prepend lazily built message to the failure message`() {
+        // given
+        val x = 42
+
+        // when
+        val exception = assertFailsWith<AssertionError> {
+            assert(x == 0) { "Expected zero, but was $x" }
+        }
+
+        // then
+        assertEquals(
+            expected = """
+                |Expected zero, but was 42
+                |assert(x == 0) { "Expected zero, but was ${'$'}x" }
+                |       | |
+                |       | false
+                |       42
+                |
+            """.trimMargin(),
+            actual = exception.message
+        )
+    }
+
+    @Test
+    fun `should fail with plain message when not instrumented by power-assert`() {
+        // given
+        // power-assert transforms only direct calls
+        val plainAssert: (Boolean, String?) -> Unit = ::assert
+        val plainHave: (Boolean, String?) -> Unit = ::have
+
+        // when
+        val messages = listOf(plainAssert, plainHave).flatMap { assertion ->
+            listOf(null, "Expected message").map { message ->
+                assertFailsWith<AssertionError> { assertion(false, message) }.message
+            }
+        }
+
+        // then
+        assertEquals(
+            expected = listOf(
+                "Expected value to be true.", "Expected message",
+                "Expected value to be true.", "Expected message"
+            ),
+            actual = messages
+        )
+    }
+
+    @Test
+    fun `should smart cast after assert`() {
+        // given
+        val text: Any = "foo"
+        val nullable: String? = "foo".takeIf { it.isNotEmpty() }
+
+        // when
+        assert(text is String)
+        assert(nullable != null, "Expected message")
+
+        // then
+        assertEquals(text.length, nullable.length)
+    }
+
     @Test
     fun `should return the asserted object`() {
         // when

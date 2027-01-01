@@ -19,17 +19,51 @@ package com.xemantic.kotlin.test
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.InvocationKind
 import kotlin.contracts.contract
+import kotlin.powerassert.ExperimentalPowerAssert
+import kotlin.powerassert.PowerAssert
 import kotlin.reflect.typeOf
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlin.test.asserter
 
-@OptIn(ExperimentalContracts::class)
-public fun assert(actual: Boolean, message: String? = null) {
+@OptIn(ExperimentalContracts::class, ExperimentalPowerAssert::class)
+public fun assert(
+    actual: Boolean,
+    @PowerAssert.Ignore message: String? = null
+) {
     contract {
         returns() implies actual
     }
     return asserter.assertTrue(message ?: "Expected value to be true.", actual)
+}
+
+/**
+ * Asserts that the [actual] value is `true`, building the failure message only if it is not.
+ *
+ * The power-assert compiler plugin redirects the calls of `assert(actual)` and
+ * `assert(actual, message)` here, passing the diagram as the [lazyMessage], so that
+ * a passing assertion never calls `toString()` on the values of the asserted expression.
+ * The plugin chooses the overload with the most parameters, and it requires all the
+ * parameters of the called function followed by the message, therefore [message] has
+ * to stay here, together with its default value.
+ * It is annotated with [PowerAssert.Ignore] in both overloads, because otherwise
+ * the diagram would also break down the expression passed as the [message].
+ *
+ * @param actual the asserted value.
+ * @param message the text to put directly before the [lazyMessage], if any.
+ * @param lazyMessage the function building the failure message.
+ * @throws AssertionError if [actual] is `false`.
+ */
+@OptIn(ExperimentalContracts::class, ExperimentalPowerAssert::class)
+public fun assert(
+    actual: Boolean,
+    @PowerAssert.Ignore message: String? = null,
+    lazyMessage: () -> String
+) {
+    contract {
+        returns() implies actual
+    }
+    asserter.assertTrue({ message.orEmpty() + lazyMessage() }, actual)
 }
 
 /**
@@ -72,11 +106,32 @@ public inline fun <reified T> Any?.be() {
     }
 }
 
+@OptIn(ExperimentalPowerAssert::class)
 public fun have(
     condition: Boolean,
-    message: String? = null
+    @PowerAssert.Ignore message: String? = null
 ) {
     assertTrue(condition, message)
+}
+
+/**
+ * Asserts that the [condition] is `true`, building the failure message only if it is not.
+ *
+ * It is the counterpart of the [assert] with a `lazyMessage`, and the power-assert compiler
+ * plugin uses it in the same way.
+ *
+ * @param condition the asserted condition.
+ * @param message the text to put directly before the [lazyMessage], if any.
+ * @param lazyMessage the function building the failure message.
+ * @throws AssertionError if [condition] is `false`.
+ */
+@OptIn(ExperimentalPowerAssert::class)
+public fun have(
+    condition: Boolean,
+    @PowerAssert.Ignore message: String? = null,
+    lazyMessage: () -> String
+) {
+    asserter.assertTrue({ message.orEmpty() + lazyMessage() }, condition)
 }
 
 public infix fun <T, R : Comparable<R>> Iterable<T>.beOrderedBy(selector: (T) -> R) {
