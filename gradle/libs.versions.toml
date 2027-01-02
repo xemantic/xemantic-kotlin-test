@@ -1,20 +1,19 @@
 [versions]
 # targets
-kotlinTarget = "2.2"
-javaTarget = "11"
-kotlin = "2.4.10"
+kotlinTarget = "2.5"
+javaTarget = "17"
+kotlin = "2.5.0"
 # libraries
 kotlinxCoroutines = "1.11.0"
-kotlinxSerialization = "1.11.0"
+kotlinxSerialization = "1.13.0"
 jetbrainsAnnotations = "26.1.0"
-asm = "9.9.1"
+asm = "9.11.1"
 # plugins
-versionCatalogUpdatePlugin = "1.1.1"
-dokkaPlugin = "2.2.0"
+versionCatalogUpdatePlugin = "1.1.3"
+dokkaPlugin = "2.3.1"
 mavenPublishPlugin = "0.37.0"
-jreleaserPlugin = "1.26.0"
-binaryCompatibilityValidatorPlugin = "0.18.2"
-xemanticConventionsPlugin = "0.7.1"
+jreleaserPlugin = "1.28.0"
+xemanticConventionsPlugin = "0.8.0"
 
 [libraries]
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
@@ -28,7 +27,6 @@ kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref 
 kotlin-plugin-power-assert = { id = "org.jetbrains.kotlin.plugin.power-assert", version.ref = "kotlin" }
 dokka = { id = "org.jetbrains.dokka", version.ref = "dokkaPlugin" }
 version-catalog-update = { id = "nl.littlerobots.version-catalog-update", version.ref = "versionCatalogUpdatePlugin" }
-kotlinx-binary-compatibility-validator = { id = "org.jetbrains.kotlinx.binary-compatibility-validator", version.ref = "binaryCompatibilityValidatorPlugin" }
 maven-publish = { id = "com.vanniktech.maven.publish", version.ref = "mavenPublishPlugin" }
 jreleaser = { id = "org.jreleaser", version.ref = "jreleaserPlugin" }
 xemantic-conventions = { id = "com.xemantic.gradle.xemantic-conventions", version.ref = "xemanticConventionsPlugin" }

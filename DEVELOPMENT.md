@@ -52,13 +52,14 @@ then apply the staged changes with:
 ## Update the API dump
 
 This project is a published library,
-so the [binary-compatibility-validator](https://github.com/Kotlin/binary-compatibility-validator)
-plugin guards its public API.
+so the ABI validation built into the Kotlin Gradle plugin guards its public API,
+and the `check` task fails on any undeclared change (`checkKotlinAbi`).
 After an intentional API change, or after adding or removing a Kotlin target,
-regenerate the dumps in [api](api):
+regenerate the dumps in [api](api) —
+`*.api` for the JVM and `*.klib.api` for all the other targets:
 
 ```shell
-./gradlew apiDump
+./gradlew updateKotlinAbi
 ```
 
 ## Documentation conventions

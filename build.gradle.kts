@@ -5,6 +5,7 @@ import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest
 import org.jetbrains.kotlin.gradle.targets.jvm.tasks.KotlinJvmTest
 import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeTest
@@ -13,7 +14,6 @@ import org.jreleaser.model.Active
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.kotlin.plugin.power.assert)
-    alias(libs.plugins.kotlinx.binary.compatibility.validator)
     alias(libs.plugins.dokka)
     alias(libs.plugins.version.catalog.update)
     alias(libs.plugins.maven.publish)
@@ -84,13 +84,16 @@ kotlin {
 
     explicitApi()
 
+    @OptIn(ExperimentalAbiValidation::class)
+    abiValidation()
+
     coreLibrariesVersion = libs.versions.kotlin.get()
 
     compilerOptions {
         apiVersion = kotlinTarget
         languageVersion = kotlinTarget
         extraWarnings = true
-        // progressiveMode = true // will only work since Kotlin 2.3 (maybe event 2.4)
+        progressiveMode = true
     }
 
     jvm {
@@ -100,7 +103,7 @@ kotlin {
             languageVersion = kotlinTarget
             jvmTarget = JvmTarget.fromTarget(javaTarget)
             freeCompilerArgs.add("-Xjdk-release=$javaTarget")
-            // progressiveMode = true // will only work since Kotlin 2.3 (maybe event 2.4)
+            progressiveMode = true
         }
     }
 
@@ -118,7 +121,7 @@ kotlin {
     }
 
     wasmWasi {
-        nodejs()
+        wasmtime()
         binaries.library()
     }
 
@@ -126,27 +129,20 @@ kotlin {
     // tier 1
     macosArm64()
     iosSimulatorArm64()
-    iosX64()
     iosArm64()
 
     // tier 2
     linuxX64()
     linuxArm64()
     watchosSimulatorArm64()
-    watchosArm32()
     watchosArm64()
     tvosSimulatorArm64()
     tvosArm64()
 
     // tier 3
-    androidNativeArm32()
-    androidNativeArm64()
-    androidNativeX86()
-    androidNativeX64()
     mingwX64()
     watchosDeviceArm64()
-
-    swiftExport {}
+    iosX64()
 
     sourceSets {
 
@@ -186,11 +182,11 @@ tasks {
     // skip tests which require XCode components to be installed
     named("tvosSimulatorArm64Test") { enabled = false }
     named("watchosSimulatorArm64Test") { enabled = false }
-    // skip tests for which system environment variable retrival is not implemented at the moment
-    named("wasmWasiNodeTest") { enabled = false }
+    // skip tests for which the environment variables cannot be provided:
+    // the Wasmtime test task offers no way of passing `--env` to the runtime,
+    // and does not deliver the test filter either, while d8 exposes no environment at all
+    named("wasmWasiWasmtimeTest") { enabled = false }
     named("wasmJsD8Test") { enabled = false }
-    // skip tests which for some reason stale
-    named("wasmJsBrowserTest") { enabled = false }
 
 }
 
