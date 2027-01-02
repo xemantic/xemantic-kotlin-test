@@ -20,6 +20,16 @@ jobs:
     uses: xemantic/.github/.github/workflows/build-gradle.yml@main
     secrets: inherit
     with:
-      gradle_args: -Pversion=${{ needs.extract_version.outputs.version }} build publishToMavenCentral jreleaserAnnounce --no-configuration-cache
+      gradle_args: -Pversion=${{ needs.extract_version.outputs.version }} build publishToMavenCentral
       maven_central: true
+
+  # A separate Gradle invocation, because the maven-publish plugin uploads to Maven Central
+  # only when the build finishes, so announcing in the same one would precede the upload.
+  # The excluded tasks are dependencies of jreleaserAnnounce, already executed by the build job.
+  announce:
+    needs: [ extract_version, build ]
+    uses: xemantic/.github/.github/workflows/build-gradle.yml@main
+    secrets: inherit
+    with:
+      gradle_args: -Pversion=${{ needs.extract_version.outputs.version }} jreleaserAnnounce -x publishToMavenCentral -x build
       jreleaser: true

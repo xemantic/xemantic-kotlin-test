@@ -1,0 +1,28 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, iosX64, js, linuxArm64, linuxX64, macosArm64, mingwX64, tvosArm64, tvosSimulatorArm64, wasmJs, wasmWasi, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.xemantic.kotlin:xemantic-kotlin-test>
+final val com.xemantic.kotlin.test/gradleRootDir // com.xemantic.kotlin.test/gradleRootDir|{}gradleRootDir[0]
+    final fun <get-gradleRootDir>(): kotlin/String // com.xemantic.kotlin.test/gradleRootDir.<get-gradleRootDir>|<get-gradleRootDir>(){}[0]
+final val com.xemantic.kotlin.test/isBrowserPlatform // com.xemantic.kotlin.test/isBrowserPlatform|{}isBrowserPlatform[0]
+    final fun <get-isBrowserPlatform>(): kotlin/Boolean // com.xemantic.kotlin.test/isBrowserPlatform.<get-isBrowserPlatform>|<get-isBrowserPlatform>(){}[0]
+
+final fun (kotlin/CharSequence).com.xemantic.kotlin.test.text/chunkedRandomly(kotlin/Int = ..., kotlin/Int = ...): kotlin.sequences/Sequence<kotlin/String> // com.xemantic.kotlin.test.text/chunkedRandomly|chunkedRandomly@kotlin.CharSequence(kotlin.Int;kotlin.Int){}[0]
+final fun (kotlin/String?).com.xemantic.kotlin.test/sameAs(kotlin/String) // com.xemantic.kotlin.test/sameAs|sameAs@kotlin.String?(kotlin.String){}[0]
+final fun (kotlin/String?).com.xemantic.kotlin.test/sameAsHtml(kotlin/String) // com.xemantic.kotlin.test/sameAsHtml|sameAsHtml@kotlin.String?(kotlin.String){}[0]
+final fun (kotlin/String?).com.xemantic.kotlin.test/sameAsJson(kotlin/String) // com.xemantic.kotlin.test/sameAsJson|sameAsJson@kotlin.String?(kotlin.String){}[0]
+final fun (kotlin/String?).com.xemantic.kotlin.test/sameAsMarkdown(kotlin/String) // com.xemantic.kotlin.test/sameAsMarkdown|sameAsMarkdown@kotlin.String?(kotlin.String){}[0]
+final fun (kotlin/String?).com.xemantic.kotlin.test/sameAsXml(kotlin/String) // com.xemantic.kotlin.test/sameAsXml|sameAsXml@kotlin.String?(kotlin.String){}[0]
+final fun <#A: kotlin/Any?, #B: kotlin/Comparable<#B>> (kotlin.collections/Iterable<#A>).com.xemantic.kotlin.test/beOrderedBy(kotlin/Function1<#A, #B>) // com.xemantic.kotlin.test/beOrderedBy|beOrderedBy@kotlin.collections.Iterable<0:0>(kotlin.Function1<0:0,0:1>){0§<kotlin.Any?>;1§<kotlin.Comparable<0:1>>}[0]
+final fun <#A: kotlin/Any?> (#A?).com.xemantic.kotlin.test/should(kotlin/Function1<#A, kotlin/Unit>): #A!! // com.xemantic.kotlin.test/should|should@0:0?(kotlin.Function1<0:0,kotlin.Unit>){0§<kotlin.Any?>}[0]
+final fun com.xemantic.kotlin.test/assert(kotlin/Boolean, kotlin/String? = ...) // com.xemantic.kotlin.test/assert|assert(kotlin.Boolean;kotlin.String?){}[0]
+final fun com.xemantic.kotlin.test/assert(kotlin/Boolean, kotlin/String? = ..., kotlin/Function0<kotlin/String>) // com.xemantic.kotlin.test/assert|assert(kotlin.Boolean;kotlin.String?;kotlin.Function0<kotlin.String>){}[0]
+final fun com.xemantic.kotlin.test/getEnv(kotlin/String): kotlin/String? // com.xemantic.kotlin.test/getEnv|getEnv(kotlin.String){}[0]
+final fun com.xemantic.kotlin.test/have(kotlin/Boolean, kotlin/String? = ...) // com.xemantic.kotlin.test/have|have(kotlin.Boolean;kotlin.String?){}[0]
+final fun com.xemantic.kotlin.test/have(kotlin/Boolean, kotlin/String? = ..., kotlin/Function0<kotlin/String>) // com.xemantic.kotlin.test/have|have(kotlin.Boolean;kotlin.String?;kotlin.Function0<kotlin.String>){}[0]
+final inline fun <#A: reified kotlin/Any?> (kotlin/Any?).com.xemantic.kotlin.test/be() // com.xemantic.kotlin.test/be|be@kotlin.Any?(){0§<kotlin.Any?>}[0]
+final suspend fun <#A: kotlin/Any?> (#A?).com.xemantic.kotlin.test.coroutines/should(kotlin.coroutines/SuspendFunction1<#A, kotlin/Unit>): #A!! // com.xemantic.kotlin.test.coroutines/should|should@0:0?(kotlin.coroutines.SuspendFunction1<0:0,kotlin.Unit>){0§<kotlin.Any?>}[0]

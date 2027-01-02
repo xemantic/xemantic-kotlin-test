@@ -380,14 +380,14 @@ class AssertionsTest {
     }
 
     @Test
-    fun `should fail with plain message when not instrumented by power-assert`() {
+    fun `should fail with diagram message when called through a callable reference`() {
         // given
-        // power-assert transforms only direct calls
-        val plainAssert: (Boolean, String?) -> Unit = ::assert
-        val plainHave: (Boolean, String?) -> Unit = ::have
+        // since Kotlin 2.5 power-assert also transforms calls made through a callable reference
+        val referencedAssert: (Boolean, String?) -> Unit = ::assert
+        val referencedHave: (Boolean, String?) -> Unit = ::have
 
         // when
-        val messages = listOf(plainAssert, plainHave).flatMap { assertion ->
+        val messages = listOf(referencedAssert, referencedHave).flatMap { assertion ->
             listOf(null, "Expected message").map { message ->
                 assertFailsWith<AssertionError> { assertion(false, message) }.message
             }
@@ -396,8 +396,34 @@ class AssertionsTest {
         // then
         assertEquals(
             expected = listOf(
-                "Expected value to be true.", "Expected message",
-                "Expected value to be true.", "Expected message"
+                """
+                    |
+                    |::assert
+                    ||
+                    |false
+                    |
+                """.trimMargin(),
+                """
+                    |Expected message
+                    |::assert
+                    ||
+                    |false
+                    |
+                """.trimMargin(),
+                """
+                    |
+                    |::have
+                    ||
+                    |false
+                    |
+                """.trimMargin(),
+                """
+                    |Expected message
+                    |::have
+                    ||
+                    |false
+                    |
+                """.trimMargin()
             ),
             actual = messages
         )
@@ -431,6 +457,7 @@ class AssertionsTest {
     @Test
     fun `should return non-null object when asserting on nullable reference`() {
         // given
+        @Suppress("RedundantNullableReturnType")
         val nullableMessage: Message? = message
 
         // when
